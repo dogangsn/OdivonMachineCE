@@ -42,7 +42,9 @@ const apiBaseUrl =
   process.env.NG_API_BASE_URL ??
   'https://mainapi.odivon.com/api/v1';
 
+const metaPixelId = process.env.ODIVON_META_PIXEL_ID ?? process.env.NG_META_PIXEL_ID ?? '';
+
 writeFileSync(
   'public/runtime-config.js',
-  `window.__ODIVON_CONFIG__ = Object.assign({ apiBaseUrl: ${JSON.stringify(apiBaseUrl)}, appCheckSiteKey: ${JSON.stringify(appCheckSiteKey)} }, window.__ODIVON_CONFIG__ || {});\n`,
+  `window.__ODIVON_CONFIG__ = Object.assign({ apiBaseUrl: ${JSON.stringify(apiBaseUrl)}, appCheckSiteKey: ${JSON.stringify(appCheckSiteKey)}, metaPixelId: ${JSON.stringify(metaPixelId)} }, window.__ODIVON_CONFIG__ || {});\n`,
 );

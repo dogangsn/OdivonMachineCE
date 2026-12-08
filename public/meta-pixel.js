@@ -1,5 +1,5 @@
 // Meta (Facebook/Instagram) Pixel. Kept as a same-origin file so the strict CSP needs no 'unsafe-inline'.
-// Set metaPixelId in runtime-config.js; when it is empty nothing is loaded and window.fbq stays undefined.
+// metaPixelId comes from the ODIVON_META_PIXEL_ID build variable (scripts/write-version.mjs); when it is empty nothing is loaded and window.fbq stays undefined.
 (function () {
   var id = (window.__ODIVON_CONFIG__ || {}).metaPixelId;
   if (!id || window.fbq) return;
