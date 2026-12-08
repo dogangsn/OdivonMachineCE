@@ -1,4 +1,5 @@
 import { DOCUMENT } from '@angular/common';
+import { trackConversion } from '../../core/analytics/track';
 import { Component, inject, signal } from '@angular/core';
 import {
   email,
@@ -1296,6 +1297,7 @@ export class AuthPage {
         }
         if (this.registerMode()) {
           await this.auth.register(value.name, value.company, value.email, value.password);
+          trackConversion('CompleteRegistration', 'sign_up', { method: 'email' });
         } else {
           await this.auth.signIn(value.email, value.password);
         }

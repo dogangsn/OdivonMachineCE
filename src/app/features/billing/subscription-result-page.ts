@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { trackConversion } from '../../core/analytics/track';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BillingApi } from './billing.api';
 @Component({
@@ -60,6 +61,7 @@ export class SubscriptionResultPage {
       let session = await this.api.session(id);
       if (session.status === 'pending') session = { ...session, ...(await this.api.reconcile(id)) };
       this.state.set(session.status);
+      if (session.status === 'succeeded') trackConversion('Subscribe', 'purchase', { currency: 'TRY' });
     } catch {
       this.state.set('failed');
     } finally {
