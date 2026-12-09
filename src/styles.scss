@@ -60,16 +60,23 @@ body {
   color: var(--odivon-text-default);
 }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
+/*
+ * Element resets must live in the base layer. Unlayered rules beat every Tailwind
+ * utility regardless of specificity, so a bare `button { font: inherit; border: 0 }`
+ * silently wiped out text-*, font-* and border utilities on buttons and inputs.
+ */
+@layer base {
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
 
-button {
-  cursor: pointer;
-  border: 0;
+  button {
+    cursor: pointer;
+    border: 0;
+  }
 }
 
 .material-symbols-rounded {
