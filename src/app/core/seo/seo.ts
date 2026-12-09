@@ -22,6 +22,17 @@ export const DEFAULT_SEO: Required<SeoData> = {
   index: true,
 };
 
+/** Page-provided SEO for one path in the reader's language, with its hreflang alternates. */
+export interface LocalizedSeo {
+  readonly path: string;
+  readonly lang: string;
+  readonly ogLocale: string;
+  readonly title: string;
+  readonly description: string;
+  readonly canonical: string;
+  readonly alternates: readonly { readonly hreflang: string; readonly href: string }[];
+}
+
 /** Keeps title, description, canonical, robots and social tags in sync with the active route. */
 @Injectable({ providedIn: 'root' })
 export class SeoService {
@@ -29,6 +40,7 @@ export class SeoService {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
+  private localized: LocalizedSeo | null = null;
 
   start(): void {
     this.router.events
@@ -38,12 +50,23 @@ export class SeoService {
       );
   }
 
+  /**
+   * Lets a page (the multilingual landing) override title, description and canonical for its path
+   * and publish hreflang alternates. Pass null to drop it.
+   */
+  setLocalized(localized: LocalizedSeo | null): void {
+    this.localized = localized;
+    if (localized) this.apply({ index: true }, localized.path);
+    else this.setAlternates([]);
+  }
+
   apply(seo: SeoData, url: string): void {
-    const title = seo.title ?? DEFAULT_SEO.title;
-    const description = seo.description ?? DEFAULT_SEO.description;
-    const index = seo.index ?? false;
     const path = url.split(/[?#]/)[0] || '/';
-    const canonical = `${SITE_URL}${path === '/' ? '/' : path}`;
+    const local = this.localized?.path === path ? this.localized : null;
+    const title = local?.title ?? seo.title ?? DEFAULT_SEO.title;
+    const description = local?.description ?? seo.description ?? DEFAULT_SEO.description;
+    const index = seo.index ?? false;
+    const canonical = local?.canonical ?? `${SITE_URL}${path === '/' ? '/' : path}`;
 
     this.title.setTitle(title);
     this.meta.updateTag({ name: 'description', content: description });
@@ -58,7 +81,9 @@ export class SeoService {
     this.meta.updateTag({ name: 'twitter:title', content: title });
     this.meta.updateTag({ name: 'twitter:description', content: description });
     this.meta.updateTag({ name: 'twitter:image', content: DEFAULT_IMAGE });
+    this.meta.updateTag({ property: 'og:locale', content: local?.ogLocale ?? 'tr_TR' });
     this.setCanonical(canonical);
+    this.setAlternates(local?.alternates ?? []);
   }
 
   /** Adds (or replaces) a JSON-LD block identified by `id`. */
@@ -82,6 +107,18 @@ export class SeoService {
       if (seo) merged = { ...merged, ...seo };
     }
     return merged;
+  }
+
+  private setAlternates(alternates: LocalizedSeo['alternates']): void {
+    const head = this.document.head;
+    head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((link) => link.remove());
+    for (const alt of alternates) {
+      const link = this.document.createElement('link');
+      link.rel = 'alternate';
+      link.hreflang = alt.hreflang;
+      link.href = alt.href;
+      head.appendChild(link);
+    }
   }
 
   private setCanonical(href: string): void {

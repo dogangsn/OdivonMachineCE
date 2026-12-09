@@ -272,13 +272,18 @@ export class I18nStore {
   constructor() {
     queueMicrotask(() => this.applyDocumentState());
   }
-  setLanguage(lang: SupportedLang): void {
+  /** `persist: false` applies a detected language without storing it as the user's choice. */
+  setLanguage(lang: SupportedLang, persist = true): void {
     this.currentLang.set(lang);
-    localStorage.setItem('odivon:preferred_lang', lang);
+    if (persist) localStorage.setItem('odivon:preferred_lang', lang);
     this.applyDocumentState();
   }
   t(key: string): string {
     return DICTS[this.currentLang()][key] ?? TR[key] ?? key;
+  }
+  /** True once the user has picked a language explicitly. */
+  hasStoredPreference(): boolean {
+    return LANGUAGES.some((x) => x.code === localStorage.getItem('odivon:preferred_lang'));
   }
   private initial(): SupportedLang {
     const value = localStorage.getItem('odivon:preferred_lang') as SupportedLang | null;
