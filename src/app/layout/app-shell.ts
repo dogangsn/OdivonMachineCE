@@ -153,9 +153,7 @@ const NAV_KEY_MAP: Record<string, string> = {
                 >2006/42/EC & 2023/1230</span
               >
             </div>
-            <strong class="mt-2 block text-xs font-extrabold">{{
-              'shell.auditReady' | t
-            }}</strong>
+            <strong class="mt-2 block text-xs font-extrabold">{{ 'shell.auditReady' | t }}</strong>
             <span class="mt-0.5 block text-[11px] text-slate-300"
               >Sürüm v{{ version.current.version }} · MainAPI Korumalı</span
             >
@@ -171,22 +169,22 @@ const NAV_KEY_MAP: Record<string, string> = {
       </aside>
 
       <!-- Main Viewport -->
-      <div class="lg:ms-72 flex min-h-screen flex-col">
+      <div class="flex min-h-screen min-w-0 flex-col lg:ms-72">
         <header
           class="sticky top-0 z-20 flex min-h-16 items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/85 sm:px-6 lg:px-8"
         >
-          <div class="flex items-center gap-3">
+          <div class="flex min-w-0 items-center gap-3">
             <button
-              class="odv-icon-btn lg:hidden"
+              class="odv-icon-btn shrink-0 lg:hidden"
               type="button"
               (click)="mobileOpen.set(true)"
               aria-label="Menüyü aç"
             >
               <span class="material-symbols-rounded">menu</span>
             </button>
-            <div>
+            <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <strong class="text-sm font-extrabold text-slate-900 dark:text-white">{{
+                <strong class="truncate text-sm font-extrabold text-slate-900 dark:text-white">{{
                   product.name
                 }}</strong>
                 <span
@@ -203,11 +201,11 @@ const NAV_KEY_MAP: Record<string, string> = {
             </div>
           </div>
 
-          <div class="flex items-center gap-2.5">
+          <div class="flex shrink-0 items-center gap-2">
             <label class="sr-only" for="language">Dil</label>
             <select
               id="language"
-              class="odv-input !w-auto !py-2 !ps-3 !pe-8 !text-xs !font-bold cursor-pointer"
+              class="odv-input !w-auto max-w-32 !py-2 !ps-3 !pe-8 !text-xs !font-bold cursor-pointer sm:max-w-none"
               [value]="i18n.currentLang()"
               (change)="setLanguage($any($event.target).value)"
             >
@@ -230,7 +228,7 @@ const NAV_KEY_MAP: Record<string, string> = {
           </div>
         </header>
 
-        <main id="main" class="mx-auto w-full max-w-[1520px] flex-1 p-4 sm:p-6 lg:p-8">
+        <main id="main" class="w-full min-w-0 max-w-[1920px] flex-1 p-4 sm:p-6 lg:p-8">
           <router-outlet />
         </main>
       </div>

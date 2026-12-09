@@ -4,14 +4,18 @@ import { Component, input } from '@angular/core';
   selector: 'app-page-header',
   template: `
     <header
-      class="relative mb-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-5 py-5 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:px-7 sm:py-6"
+      class="relative mb-6 rounded-2xl border border-slate-200/80 bg-white px-5 py-5 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:px-7 sm:py-6"
     >
+      <!-- Decorations are clipped on their own layer so action menus can overflow the card. -->
       <div
-        class="pointer-events-none absolute -end-16 -top-20 size-56 rounded-full bg-indigo-500/10 blur-3xl"
-      ></div>
-      <div
-        class="pointer-events-none absolute end-24 top-0 h-px w-48 bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent"
-      ></div>
+        class="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
+        aria-hidden="true"
+      >
+        <div class="absolute -end-16 -top-20 size-56 rounded-full bg-indigo-500/10 blur-3xl"></div>
+        <div
+          class="absolute end-24 top-0 h-px w-48 bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent"
+        ></div>
+      </div>
       <div class="relative flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0">
           @if (eyebrow()) {

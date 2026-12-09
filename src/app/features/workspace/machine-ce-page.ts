@@ -67,38 +67,75 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
         <div actions class="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            class="odv-btn-soft !border-indigo-300/80 !bg-indigo-50/90 !text-indigo-700 dark:!border-indigo-700/80 dark:!bg-indigo-950/80 dark:!text-indigo-300"
+            class="odv-btn-ghost"
+            title="Excel veya CSV dosyasından toplu makine ve risk kaydı aktar"
+            (click)="openImportDrawer()"
+          >
+            <span class="material-symbols-rounded">upload_file</span>İçe aktar
+          </button>
+          <div class="relative">
+            <button
+              type="button"
+              class="odv-btn-ghost"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="exportMenuOpen()"
+              aria-controls="export-menu"
+              (click)="exportMenuOpen.set(!exportMenuOpen())"
+            >
+              <span class="material-symbols-rounded">ios_share</span>Dışa aktar
+              <span
+                class="material-symbols-rounded !text-lg text-slate-400 transition-transform"
+                [class.rotate-180]="exportMenuOpen()"
+                >expand_more</span
+              >
+            </button>
+            @if (exportMenuOpen()) {
+              <button
+                type="button"
+                tabindex="-1"
+                class="fixed inset-0 z-30 cursor-default"
+                aria-label="Menüyü kapat"
+                (click)="exportMenuOpen.set(false)"
+              ></button>
+              <div
+                id="export-menu"
+                role="menu"
+                aria-label="Dışa aktarma seçenekleri"
+                class="absolute end-0 top-full z-40 mt-2 w-72 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900"
+                (keydown.escape)="exportMenuOpen.set(false)"
+              >
+                @for (item of exportActions; track item.id) {
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start transition-colors hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800"
+                    (click)="runExport(item.id)"
+                  >
+                    <span
+                      class="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                    >
+                      <span class="material-symbols-rounded !text-lg">{{ item.icon }}</span>
+                    </span>
+                    <span class="min-w-0">
+                      <strong class="block text-sm font-bold text-slate-900 dark:text-white">{{
+                        item.label
+                      }}</strong>
+                      <span class="block text-xs text-slate-500 dark:text-slate-400">{{
+                        item.hint
+                      }}</span>
+                    </span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+          <button
+            type="button"
+            class="odv-btn-soft"
             title="AI CE Mühendislik Asistanı, Portföy Boşluk Analizi ve Mevzuat Danışmanı"
             (click)="openAiDrawer()"
           >
             <span class="material-symbols-rounded">auto_awesome</span>AI CE Mühendisi
-          </button>
-          <button
-            type="button"
-            class="odv-btn-soft"
-            title="AT Uygunluk & Portföy Raporunu PDF olarak yazdır veya kaydet"
-            (click)="printPortfolioPdf()"
-          >
-            <span class="material-symbols-rounded">picture_as_pdf</span>Resmî CE Raporu (PDF)
-          </button>
-          <button
-            type="button"
-            class="odv-btn-soft"
-            title="Listeyi Excel uyumlu CSV olarak dışa aktar"
-            (click)="exportCsv()"
-          >
-            <span class="material-symbols-rounded">table_view</span>Excel / CSV İndir
-          </button>
-          <button
-            type="button"
-            class="odv-btn-soft"
-            title="Excel veya CSV dosyasından toplu makine ve risk kaydı aktar"
-            (click)="openImportDrawer()"
-          >
-            <span class="material-symbols-rounded">upload_file</span>Toplu İçe Aktar
-          </button>
-          <button type="button" class="odv-btn-soft" (click)="downloadReport()">
-            <span class="material-symbols-rounded">download</span>Teknik dosya paketi
           </button>
           <button type="button" class="odv-btn-primary" (click)="openCreate()">
             <span class="material-symbols-rounded">add</span>Yeni kayıt
@@ -122,37 +159,35 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
       }
 
       @if (overview) {
-        <!-- Live Telemetry & CE Readiness Radar Banner -->
+        <!-- Live CE Readiness Radar Banner -->
         <section
-          class="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-5 sm:p-6 text-white shadow-xl"
+          class="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-5 text-white shadow-lg sm:p-6"
         >
           <div
-            class="pointer-events-none absolute -end-20 -top-20 size-64 rounded-full bg-indigo-500/15 blur-3xl"
+            class="pointer-events-none absolute -end-24 -top-24 size-72 rounded-full bg-indigo-500/20 blur-3xl"
           ></div>
           <div
-            class="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center"
+            class="relative grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
           >
-            <!-- Left: Live Telemetry Indicator -->
-            <div class="flex items-center gap-4">
-              <div class="relative flex items-center justify-center">
-                <div
-                  class="flex size-14 items-center justify-center rounded-2xl border border-emerald-500/40 bg-emerald-500/20 text-emerald-400"
-                >
-                  <span class="material-symbols-rounded !text-3xl">precision_manufacturing</span>
-                </div>
+            <!-- Score -->
+            <div class="flex min-w-0 items-center gap-4">
+              <div
+                class="relative grid size-14 shrink-0 place-items-center rounded-2xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-300"
+              >
+                <span class="material-symbols-rounded !text-3xl">precision_manufacturing</span>
                 <span class="absolute -end-1 -top-1 flex size-3.5">
                   <span
-                    class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
+                    class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75"
                   ></span>
                   <span
-                    class="relative inline-flex size-3.5 rounded-full border-2 border-slate-900 bg-emerald-500"
+                    class="relative inline-flex size-3.5 rounded-full border-2 border-slate-900 bg-emerald-400"
                   ></span>
                 </span>
               </div>
-
-              <div>
+              <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400"
+                  <span
+                    class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-emerald-300"
                     >Canlı CE Hazırlık Radarı</span
                   >
                   <span
@@ -160,78 +195,83 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
                     >2006/42/EC · AB 2023/1230</span
                   >
                 </div>
-                <div class="mt-1 flex flex-wrap items-baseline gap-2.5">
-                  <span class="text-3xl font-black leading-none tracking-tight text-white">
+                <div class="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span class="text-4xl font-black leading-none tracking-tight">
                     %{{ dashboard()?.complianceScore ?? 100 }}
                   </span>
-                  <span class="text-xs sm:text-sm font-semibold text-slate-300"
-                    >Kanıt Zinciri Uyumluluğu</span
-                  >
-                  <span
-                    class="rounded-full border border-emerald-500/30 bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300"
-                  >
-                    {{ dashboard()?.approved ?? 0 }} Onaylı Kanıt
-                  </span>
+                  <span class="text-sm font-semibold text-slate-300">Kanıt zinciri uyumluluğu</span>
                 </div>
               </div>
             </div>
 
-            <!-- Middle: Dynamic Compliance Progress Bar -->
-            <div class="w-full space-y-1.5 lg:max-w-xs">
-              <div class="flex justify-between text-xs font-medium text-slate-400">
-                <span>Kritik Eşik</span>
+            <!-- Progress -->
+            <div class="min-w-0 space-y-2">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-400">
+                <span>Hazırlık seviyesi</span>
                 <span class="font-bold text-white"
-                  >%{{ dashboard()?.complianceScore ?? 100 }} Hazırlık</span
+                  >{{ dashboard()?.approved ?? 0 }} onaylı kanıt</span
                 >
-                <span>Tam Uyum</span>
               </div>
               <div
-                class="h-2.5 w-full overflow-hidden rounded-full border border-slate-700/60 bg-slate-800 p-0.5"
+                class="h-2.5 w-full overflow-hidden rounded-full bg-white/10"
+                role="progressbar"
+                aria-label="CE hazırlık seviyesi"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="dashboard()?.complianceScore ?? 100"
               >
                 <div
-                  class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-indigo-500 transition-all duration-500"
+                  class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-indigo-400 transition-all duration-500"
                   [style.width.%]="dashboard()?.complianceScore ?? 100"
                 ></div>
               </div>
+              <div class="flex justify-between text-[11px] text-slate-500">
+                <span>Kritik eşik</span><span>Tam uyum</span>
+              </div>
             </div>
 
-            <!-- Right: Real-time Counters & Status -->
-            <div
-              class="flex flex-wrap items-center gap-6 border-t border-slate-800/80 pt-4 text-xs lg:border-t-0 lg:pt-0"
+            <!-- Counters -->
+            <dl
+              class="m-0 grid gap-2 sm:grid-cols-3 lg:col-span-2 2xl:col-span-1 2xl:min-w-[22rem]"
             >
-              <div>
-                <span class="block text-[11px] text-slate-400">30 Gün İçinde İnceleme</span>
-                <span class="text-lg font-black tracking-tight text-amber-300">{{
-                  dashboard()?.dueSoon ?? 0
-                }}</span>
+              <div
+                class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 sm:block"
+              >
+                <dt class="truncate text-[11px] text-slate-400">30 gün içinde inceleme</dt>
+                <dd class="m-0 mt-0.5 text-xl font-black text-amber-300">
+                  {{ dashboard()?.dueSoon ?? 0 }}
+                </dd>
               </div>
-              <div class="h-8 w-px bg-slate-800"></div>
-              <div>
-                <span class="block text-[11px] text-slate-400">Aksiyon Bekleyen</span>
-                <span class="text-lg font-black tracking-tight text-rose-300">{{
-                  dashboard()?.actionRequired ?? 0
-                }}</span>
+              <div
+                class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 sm:block"
+              >
+                <dt class="truncate text-[11px] text-slate-400">Aksiyon bekleyen</dt>
+                <dd class="m-0 mt-0.5 text-xl font-black text-rose-300">
+                  {{ dashboard()?.actionRequired ?? 0 }}
+                </dd>
               </div>
-              <div class="h-8 w-px bg-slate-800"></div>
-              <div>
-                <span class="block text-[11px] text-slate-400">MainAPI Durumu</span>
-                <span class="inline-flex items-center gap-1.5 font-bold text-emerald-400">
-                  <span class="size-2 animate-pulse rounded-full bg-emerald-400"></span>
-                  Çevrimiçi
-                </span>
+              <div
+                class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 sm:block"
+              >
+                <dt class="truncate text-[11px] text-slate-400">MainAPI</dt>
+                <dd
+                  class="m-0 mt-1 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-300"
+                >
+                  <span class="size-2 animate-pulse rounded-full bg-emerald-400"></span>Çevrimiçi
+                </dd>
               </div>
-            </div>
+            </dl>
           </div>
         </section>
 
         <!-- Executive 4-Column KPI Grid -->
         <section
           aria-label="Temel CE göstergeleri"
-          class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4"
+          class="grid grid-cols-1 gap-5 sm:grid-cols-2 min-[1400px]:grid-cols-4"
         >
           <!-- KPI 1: Signature Primary Gradient Hero Card -->
           <article
-            class="kpi-card relative flex flex-col justify-between overflow-hidden !border-0 !bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 !p-6 text-white !shadow-lg !shadow-indigo-500/25"
+            class="kpi-card relative flex flex-col justify-between overflow-hidden !border-0 !bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white !shadow-lg !shadow-indigo-500/20"
           >
             <div>
               <div class="flex items-center justify-between">
@@ -296,9 +336,9 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
               class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs dark:border-slate-800/80"
             >
               <span class="text-slate-500 dark:text-slate-400">
-                <strong class="font-bold text-slate-900 dark:text-white"
-                  >{{ dashboard()?.standards ?? 0 }}</strong
-                >
+                <strong class="font-bold text-slate-900 dark:text-white">{{
+                  dashboard()?.standards ?? 0
+                }}</strong>
                 Standart Eşleşmesi
               </span>
               <span class="odv-badge-success !text-[10px]">Aktif Filo</span>
@@ -424,8 +464,7 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
                 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400"
                 >CE Hazırlık Skoru</span
               >
-              <strong
-                class="mt-2 block text-3xl font-black text-emerald-600 dark:text-emerald-400"
+              <strong class="mt-2 block text-3xl font-black text-emerald-600 dark:text-emerald-400"
                 >%{{ dashboard()?.complianceScore ?? 100 }}</strong
               >
               <span class="mt-1 block text-xs text-slate-500">Genel kanıt zinciri oranı</span>
@@ -550,6 +589,23 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
               >
             </div>
           </div>
+        } @else if (!filteredRecords().length) {
+          <div class="px-6 py-14 text-center">
+            <div
+              class="mx-auto mb-3 grid size-14 place-items-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800"
+            >
+              <span class="material-symbols-rounded !text-3xl">precision_manufacturing</span>
+            </div>
+            <strong class="block text-sm font-extrabold text-slate-900 dark:text-white"
+              >Bu görünümde kayıt yok</strong
+            >
+            <span class="mx-auto mt-1 block max-w-sm text-xs text-slate-500">
+              İlk makine veya uygunluk kaydını oluşturarak kanıt zincirini başlatın.
+            </span>
+            <button type="button" class="odv-btn-primary mt-4" (click)="openCreate()">
+              <span class="material-symbols-rounded">add</span>Yeni CE kaydı oluştur
+            </button>
+          </div>
         } @else {
           <div class="overflow-x-auto custom-scroll">
             <table class="w-full min-w-[980px] border-collapse">
@@ -656,27 +712,6 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
                       </div>
                     </td>
                   </tr>
-                } @empty {
-                  <tr>
-                    <td colspan="8" class="p-14 text-center">
-                      <div
-                        class="mx-auto mb-3 grid size-14 place-items-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800"
-                      >
-                        <span class="material-symbols-rounded !text-3xl"
-                          >precision_manufacturing</span
-                        >
-                      </div>
-                      <strong class="block text-sm font-extrabold text-slate-900 dark:text-white"
-                        >Bu görünümde kayıt yok</strong
-                      >
-                      <span class="mt-1 block text-xs text-slate-500">
-                        İlk makine veya uygunluk kaydını oluşturarak kanıt zincirini başlatın.
-                      </span>
-                      <button type="button" class="odv-btn-primary mt-4" (click)="openCreate()">
-                        <span class="material-symbols-rounded">add</span>Yeni CE kaydı oluştur
-                      </button>
-                    </td>
-                  </tr>
                 }
               </tbody>
             </table>
@@ -729,8 +764,8 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
                 }
               </div>
               <p class="mb-0 mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                Makine adını yazıp butona tıklayın; C-tipi harmonize standartları, tehlike analizini,
-                Şiddet × Olasılık skorunu ve koruyucu tedbirleri AI otomatik doldursun.
+                Makine adını yazıp butona tıklayın; C-tipi harmonize standartları, tehlike
+                analizini, Şiddet × Olasılık skorunu ve koruyucu tedbirleri AI otomatik doldursun.
               </p>
             </div>
           </div>
@@ -743,9 +778,7 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
             <span class="material-symbols-rounded !text-base">{{
               aiAnalyzing() ? 'progress_activity' : 'auto_awesome'
             }}</span>
-            <span>{{
-              aiAnalyzing() ? 'AI Analiz Ediyor…' : 'AI ile Risk & Standart Üret'
-            }}</span>
+            <span>{{ aiAnalyzing() ? 'AI Analiz Ediyor…' : 'AI ile Risk & Standart Üret' }}</span>
           </button>
         </div>
 
@@ -1080,7 +1113,8 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
                 Teknik dosya belge ve şema ekleri
               </h3>
               <p class="mb-0 mt-0.5 text-[11px] text-slate-500">
-                Elektrik/pnömatik devre şemaları, EN 60204-1 test raporları, kılavuz PDF ve sertifikalar
+                Elektrik/pnömatik devre şemaları, EN 60204-1 test raporları, kılavuz PDF ve
+                sertifikalar
               </p>
             </div>
           </div>
@@ -1117,7 +1151,8 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
           </label>
         </div>
         <p class="mb-0 mt-2 text-[11px] text-slate-400">
-          PDF, PNG, JPG, SVG, DWG/DXF, Word/Excel belgeleri desteklenir (maks. 850 KB / dosya). Yüklenen her belge otomatik kanıt kodu alır.
+          PDF, PNG, JPG, SVG, DWG/DXF, Word/Excel belgeleri desteklenir (maks. 850 KB / dosya).
+          Yüklenen her belge otomatik kanıt kodu alır.
         </p>
 
         @if ((editing()?.attachments?.length ?? 0) > 0 || pendingAttachments().length > 0) {
@@ -1200,11 +1235,7 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
           class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
         >
           <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              class="odv-btn-soft"
-              (click)="printRecordPdf(row)"
-            >
+            <button type="button" class="odv-btn-soft" (click)="printRecordPdf(row)">
               <span class="material-symbols-rounded">picture_as_pdf</span>
               AT Uygunluk Beyanı & PDF
             </button>
@@ -1257,7 +1288,8 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
               1. Hazır Excel / CSV Şablonu
             </h3>
             <p class="mb-0 mt-0.5 text-xs text-slate-500">
-              Örnek makine ve EN ISO 12100 risk satırlarını içeren Türkçe sütunlu şablonu indirip Excel’de doldurun.
+              Örnek makine ve EN ISO 12100 risk satırlarını içeren Türkçe sütunlu şablonu indirip
+              Excel’de doldurun.
             </p>
           </div>
           <button type="button" class="odv-btn-soft" (click)="downloadCsvTemplate()">
@@ -1297,7 +1329,9 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
       </section>
 
       <section class="odv-card overflow-hidden">
-        <div class="flex items-center justify-between border-b border-slate-200/80 px-5 py-3.5 dark:border-slate-800">
+        <div
+          class="flex items-center justify-between border-b border-slate-200/80 px-5 py-3.5 dark:border-slate-800"
+        >
           <h3 class="m-0 text-sm font-black text-slate-900 dark:text-white">
             3. Aktarılacak Kayıt Önizlemesi
           </h3>
@@ -1328,7 +1362,9 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
                     <td class="odv-td text-xs">
                       @if (item.severity && item.probability) {
                         <span [class]="riskBadgeClass(item.severity * item.probability)">
-                          {{ item.severity * item.probability }} ({{ item.severity }}×{{ item.probability }})
+                          {{ item.severity * item.probability }} ({{ item.severity }}×{{
+                            item.probability
+                          }})
                         </span>
                       } @else {
                         <span>—</span>
@@ -1342,7 +1378,8 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
           </div>
         } @else {
           <div class="p-8 text-center text-xs text-slate-500">
-            Henüz CSV dosyası seçilmedi veya geçerli satır algılanmadı. Örnek şablonu indirip yükleyebilirsiniz.
+            Henüz CSV dosyası seçilmedi veya geçerli satır algılanmadı. Örnek şablonu indirip
+            yükleyebilirsiniz.
           </div>
         }
       </section>
@@ -1386,7 +1423,8 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
                 1. Fabrika Portföyü AI Denetim & Boşluk Analizi
               </h3>
               <p class="mb-0 mt-0.5 text-xs text-slate-500">
-                Mevcut makine, risk ve teknik dosya kayıtlarınızdaki eksikleri ve AB 2023/1230 geçiş ihtiyaçlarını tarar.
+                Mevcut makine, risk ve teknik dosya kayıtlarınızdaki eksikleri ve AB 2023/1230 geçiş
+                ihtiyaçlarını tarar.
               </p>
             </div>
           </div>
@@ -1404,7 +1442,9 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
         </div>
 
         @if (aiAuditResult(); as audit) {
-          <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/50 space-y-3">
+          <div
+            class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/50 space-y-3"
+          >
             <div class="flex flex-wrap items-center justify-between gap-2">
               <strong class="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
                 {{ audit.headline }}
@@ -1413,7 +1453,9 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
             </div>
 
             <div class="grid gap-3 sm:grid-cols-2 text-xs">
-              <div class="rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 dark:border-amber-900/50 dark:bg-amber-950/30">
+              <div
+                class="rounded-xl border border-amber-200/70 bg-amber-50/60 p-3 dark:border-amber-900/50 dark:bg-amber-950/30"
+              >
                 <strong class="block font-extrabold text-amber-800 dark:text-amber-300 mb-1.5">
                   Tespit Edilen Denetim Boşlukları
                 </strong>
@@ -1423,7 +1465,9 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
                   }
                 </ul>
               </div>
-              <div class="rounded-xl border border-emerald-200/70 bg-emerald-50/60 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/30">
+              <div
+                class="rounded-xl border border-emerald-200/70 bg-emerald-50/60 p-3 dark:border-emerald-900/50 dark:bg-emerald-950/30"
+              >
                 <strong class="block font-extrabold text-emerald-800 dark:text-emerald-300 mb-1.5">
                   Önerilen Düzeltici Faaliyetler (CAPA)
                 </strong>
@@ -1435,7 +1479,9 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
               </div>
             </div>
 
-            <div class="rounded-xl border border-indigo-200/70 bg-indigo-50/60 p-3 text-xs dark:border-indigo-900/50 dark:bg-indigo-950/30">
+            <div
+              class="rounded-xl border border-indigo-200/70 bg-indigo-50/60 p-3 text-xs dark:border-indigo-900/50 dark:bg-indigo-950/30"
+            >
               <strong class="block font-extrabold text-indigo-800 dark:text-indigo-300 mb-1.5">
                 AB 2023/1230 Yeni Makine Tüzüğü Geçiş Notları
               </strong>
@@ -1462,7 +1508,8 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
               2. AI Mevzuat, Standart ve Risk Danışmanı
             </h3>
             <p class="mb-0 mt-0.5 text-xs text-slate-500">
-              Makine tipi, harmonize standart, PL seviyesi veya emniyet mesafesi sorunuzu yazın; AI mühendislik yanıtı ve hazır kayıt taslağı üretsin.
+              Makine tipi, harmonize standart, PL seviyesi veya emniyet mesafesi sorunuzu yazın; AI
+              mühendislik yanıtı ve hazır kayıt taslağı üretsin.
             </p>
           </div>
         </div>
@@ -1490,7 +1537,9 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
         </label>
 
         @if (aiAskResult(); as ans) {
-          <div class="rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-4 sm:p-5 space-y-3.5 dark:border-indigo-900/60 dark:bg-indigo-950/30">
+          <div
+            class="rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-4 sm:p-5 space-y-3.5 dark:border-indigo-900/60 dark:bg-indigo-950/30"
+          >
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="m-0 text-sm font-black text-slate-900 dark:text-white">
                 {{ ans.title }}
@@ -1521,7 +1570,9 @@ const emptyDraft = (kind: MachineCeKind): RecordDraft => ({
               </ul>
             </div>
 
-            <div class="pt-2 border-t border-indigo-200/60 dark:border-indigo-900/50 flex justify-end">
+            <div
+              class="pt-2 border-t border-indigo-200/60 dark:border-indigo-900/50 flex justify-end"
+            >
               <button
                 type="button"
                 class="odv-btn-primary !py-2 !px-4 !text-xs"
@@ -1575,6 +1626,22 @@ export class MachineCePage {
   readonly kindFilter = signal<'all' | MachineCeKind>('all');
   readonly archived = signal(false);
   readonly drawerOpen = signal(false);
+  readonly exportMenuOpen = signal(false);
+  readonly exportActions = [
+    {
+      id: 'pdf',
+      icon: 'picture_as_pdf',
+      label: 'Resmî CE raporu (PDF)',
+      hint: 'AT uygunluk ve portföy raporu',
+    },
+    { id: 'csv', icon: 'table_view', label: 'Excel / CSV', hint: 'Listeyi tablo olarak indir' },
+    {
+      id: 'package',
+      icon: 'folder_zip',
+      label: 'Teknik dosya paketi',
+      hint: 'Denetim için kanıt paketi',
+    },
+  ] as const;
   readonly saving = signal(false);
   readonly saveError = signal('');
   readonly editing = signal<MachineCeRecord | null>(null);
@@ -1874,6 +1941,13 @@ export class MachineCePage {
 
   printRecordPdf(row: MachineCeRecord) {
     this.pdf.printRecordDoC(row);
+  }
+
+  runExport(id: 'pdf' | 'csv' | 'package') {
+    this.exportMenuOpen.set(false);
+    if (id === 'pdf') this.printPortfolioPdf();
+    else if (id === 'csv') this.exportCsv();
+    else void this.downloadReport();
   }
 
   printPortfolioPdf() {
