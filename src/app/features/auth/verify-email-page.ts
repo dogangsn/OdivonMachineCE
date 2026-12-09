@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthStore } from '../../core/auth/auth-store';
 
@@ -71,11 +71,39 @@ export class VerifyEmailPage {
   readonly cooldown = signal(0);
   private readonly router = inject(Router);
   private timer?: ReturnType<typeof setInterval>;
+  private autoChecking = false;
+  constructor() {
+    // When the user comes back from the verification link in another tab, check silently.
+    const onReturn = () => {
+      if (document.visibilityState === 'visible') void this.autoCheck();
+    };
+    window.addEventListener('focus', onReturn);
+    document.addEventListener('visibilitychange', onReturn);
+    inject(DestroyRef).onDestroy(() => {
+      window.removeEventListener('focus', onReturn);
+      document.removeEventListener('visibilitychange', onReturn);
+      if (this.timer) clearInterval(this.timer);
+    });
+  }
+  private async autoCheck() {
+    if (this.busy() || this.autoChecking) return;
+    this.autoChecking = true;
+    try {
+      if (await this.auth.refreshVerification())
+        await this.router.navigateByUrl('/overview', { replaceUrl: true });
+    } catch {
+      // Silent background check; the button still reports errors.
+    } finally {
+      this.autoChecking = false;
+    }
+  }
   async check() {
     this.busy.set(true);
     this.error.set('');
+    this.message.set('');
     try {
-      if (await this.auth.refreshVerification()) await this.router.navigateByUrl('/overview');
+      if (await this.auth.refreshVerification())
+        await this.router.navigateByUrl('/overview', { replaceUrl: true });
       else
         this.message.set(
           'Doğrulama henüz görünmüyor. Bağlantıyı açtıktan sonra tekrar kontrol edin.',

@@ -67,7 +67,7 @@ import { AuthStore } from '../../core/auth/auth-store';
                 autocomplete="organization"
                 [formField]="setupForm.legalName" /></label
             ><label
-              ><span class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Vergi / kayıt numarası</span>
+              ><span class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Vergi / kayıt numarası <span class="font-medium normal-case tracking-normal text-slate-400">(isteğe bağlı)</span></span>
               <input class="odv-input" [formField]="setupForm.taxNumber" /></label
             ><label
               ><span class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Üretim tesisi / Fabrika *</span>
@@ -98,8 +98,8 @@ import { AuthStore } from '../../core/auth/auth-store';
                 type="email"
                 [formField]="setupForm.regulatoryContactEmail" /></label
             ><label
-              ><span class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Sorumlu telefon</span>
-              <input class="odv-input" [formField]="setupForm.regulatoryContactPhone"
+              ><span class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Sorumlu telefon <span class="font-medium normal-case tracking-normal text-slate-400">(isteğe bağlı)</span></span>
+              <input class="odv-input" type="tel" autocomplete="tel" [formField]="setupForm.regulatoryContactPhone"
             /></label>
             @if (error()) {
               <div
@@ -158,18 +158,23 @@ export class OnboardingPage {
       this.saving.set(true);
       this.error.set('');
       try {
+        const { targetMarketsText, taxNumber, regulatoryContactPhone, ...rest } = this.model();
         await firstValueFrom(
           this.http.post(`${environment.apiBaseUrl}/machine-ce/onboarding/complete`, {
-            ...this.model(),
-            targetMarkets: this.model()
-              .targetMarketsText.split(',')
+            ...rest,
+            // Optional fields are omitted when blank so the API never sees an empty value.
+            ...(taxNumber.trim() ? { taxNumber: taxNumber.trim() } : {}),
+            ...(regulatoryContactPhone.trim()
+              ? { regulatoryContactPhone: regulatoryContactPhone.trim() }
+              : {}),
+            targetMarkets: targetMarketsText
+              .split(',')
               .map((item) => item.trim())
               .filter(Boolean),
-            targetMarketsText: undefined,
           }),
         );
         await this.auth.refreshProfile();
-        await this.router.navigateByUrl('/overview');
+        await this.router.navigateByUrl('/overview', { replaceUrl: true });
       } catch (e) {
         this.error.set(e instanceof Error ? e.message : 'Kurulum tamamlanamadı.');
       } finally {

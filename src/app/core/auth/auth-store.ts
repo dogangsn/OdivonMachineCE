@@ -98,6 +98,9 @@ export class AuthStore {
   private persist(session: AppSession) {
     localStorage.setItem(this.storageKey, JSON.stringify(session));
     this.session.set(session);
+    // Guards read ensureSession(); keep its cached result in step with the latest profile so
+    // verification/onboarding changes take effect without a page reload.
+    this.hydration = Promise.resolve(session);
   }
   private restore(): AppSession | null {
     try {
@@ -109,5 +112,6 @@ export class AuthStore {
   private clear() {
     localStorage.removeItem(this.storageKey);
     this.session.set(null);
+    this.hydration = Promise.resolve(null);
   }
 }
