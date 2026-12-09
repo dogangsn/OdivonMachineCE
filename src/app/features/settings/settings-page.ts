@@ -635,7 +635,7 @@ const ROLE_TEMPLATES: readonly RoleTemplate[] = [
                   Şifre ve Oturum Güvenliği
                 </h2>
                 <p class="mb-0 mt-0.5 text-xs text-slate-500">
-                  Hesap şifrenizi güncelleyin (en az 10 karakter)
+                  Hesap şifrenizi güncelleyin (en az 6 karakter)
                 </p>
               </div>
             </div>
@@ -724,7 +724,7 @@ const ROLE_TEMPLATES: readonly RoleTemplate[] = [
           }
           <label>
             <span class="mb-1.5 block text-xs font-bold">
-              {{ editingUser() ? 'Yeni parola (boş bırakılırsa değişmez)' : 'Geçici parola (en az 10 karakter) *' }}
+              {{ editingUser() ? 'Yeni parola (boş bırakılırsa değişmez)' : 'Geçici parola (en az 8 karakter) *' }}
             </span>
             <input
               class="odv-input"
@@ -953,7 +953,7 @@ export class SettingsPage {
   readonly passwordModel = signal({ currentPassword: '', newPassword: '' });
   readonly passwordForm = form(this.passwordModel, (p) => {
     required(p.newPassword);
-    minLength(p.newPassword, 10);
+    minLength(p.newPassword, 6);
   });
 
   readonly activeUserCount = computed(
@@ -1091,12 +1091,12 @@ export class SettingsPage {
       this.saveError.set('En az bir görev rolü seçmelisiniz.');
       return;
     }
-    if (!editing && (!d.email.trim() || d.password.length < 10)) {
-      this.saveError.set('Geçerli bir e-posta ve en az 10 karakterli geçici parola girin.');
+    if (!editing && (!d.email.trim() || d.password.length < 8)) {
+      this.saveError.set('Geçerli bir e-posta ve en az 8 karakterli geçici parola girin.');
       return;
     }
-    if (editing && d.password && d.password.length < 10) {
-      this.saveError.set('Yeni parola en az 10 karakter olmalıdır.');
+    if (editing && d.password && d.password.length < 8) {
+      this.saveError.set('Yeni parola en az 8 karakter olmalıdır.');
       return;
     }
 

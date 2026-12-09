@@ -328,11 +328,7 @@ const LIVE_EVENTS = [
               </span>
               @if (authForm.password().touched() && authForm.password().invalid()) {
                 <span class="field-err">
-                  {{
-                    registerMode()
-                      ? 'En az 10 karakter (büyük/küçük harf, rakam ve sembol) girin.'
-                      : 'Şifre en az 8 karakter olmalıdır.'
-                  }}
+                  Şifre en az 6 karakter olmalıdır.
                 </span>
               }
             </label>
@@ -1255,16 +1251,11 @@ export class AuthPage {
     required(p.email);
     email(p.email);
     required(p.password);
-    minLength(p.password, 8);
+    // 6 is Firebase Auth's minimum and what the API accepts; no complexity rules.
+    minLength(p.password, 6);
     validate(p.name, ({ value }) =>
       this.registerMode() && !value().trim()
         ? { kind: 'required', message: 'Ad soyad zorunludur.' }
-        : undefined,
-    );
-    validate(p.password, ({ value }) =>
-      this.registerMode() &&
-        (value().length < 10 || !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/.test(value()))
-        ? { kind: 'passwordStrength', message: 'Şifre yeterince güçlü değil.' }
         : undefined,
     );
   });
