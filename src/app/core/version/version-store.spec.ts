@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { VersionStore } from './version-store';
+import { VersionStore, isPublicPath } from './version-store';
 
 describe('VersionStore', () => {
   beforeEach(() => {
@@ -25,5 +25,15 @@ describe('VersionStore', () => {
     expect(localStorage.getItem('odivon:theme')).toBe('dark');
     expect(localStorage.getItem('odivon:preferred_lang')).toBe('en');
     expect(localStorage.getItem('odivon:app_version')).toBe('1.0.5');
+  });
+});
+
+describe('isPublicPath', () => {
+  it('keeps visitors on public pages and sends app routes to login', () => {
+    expect(isPublicPath('/')).toBe(true);
+    expect(isPublicPath('/login')).toBe(true);
+    expect(isPublicPath('/legal/privacy')).toBe(true);
+    expect(isPublicPath('/overview')).toBe(false);
+    expect(isPublicPath('/billing')).toBe(false);
   });
 });

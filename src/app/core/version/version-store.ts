@@ -13,6 +13,13 @@ export interface RemoteVersion {
 
 const PRESERVED_KEYS = ['odivon:theme', 'odivon:preferred_lang'] as const;
 const APP_VERSION_KEY = 'odivon:app_version';
+const PUBLIC_PATHS = ['/login', '/register', '/forgot-password', '/verify-email', '/legal/'];
+
+/** Oturum gerektirmeyen sayfalar: sürüm değişse bile ziyaretçi login'e zorlanmaz. */
+export function isPublicPath(pathname: string): boolean {
+  if (pathname === '/' || pathname === '') return true;
+  return PUBLIC_PATHS.some((p) => pathname.startsWith(p));
+}
 
 @Injectable({ providedIn: 'root' })
 export class VersionStore {
@@ -27,12 +34,12 @@ export class VersionStore {
 
   start(): void {
     if (this.timer) return;
-    this.verifyStoredVersionOnBoot();
-    void this.check();
+    void this.verifyStoredVersionOnBoot().then(() => this.check());
     this.timer = window.setInterval(() => void this.check(), 60_000);
     this.document.addEventListener('visibilitychange', () => {
       if (this.document.visibilityState === 'visible') void this.check();
     });
+    window.addEventListener('focus', () => void this.check());
   }
 
   async check(): Promise<void> {
@@ -57,12 +64,23 @@ export class VersionStore {
   async applyUpdate(): Promise<void> {
     if (this.updating()) return;
     this.updating.set(true);
-    const nextVersion = this.remote()?.version || BUILD_INFO.version;
     try {
-      await this.identity?.logout().catch(() => undefined);
-      this.clearCookies();
-      this.clearClientStorage(nextVersion);
+      await this.resetSession(this.remote()?.version || BUILD_INFO.version);
+    } finally {
+      this.navigateToLogin();
+    }
+  }
 
+  /**
+   * Yeni sürüme geçişte istemci tarafındaki tüm oturum izlerini siler:
+   * Firebase oturumu, çerezler, localStorage/sessionStorage (tema ve dil hariç),
+   * service worker'lar, Cache Storage ve Firebase'in IndexedDB kalıcılığı.
+   */
+  async resetSession(targetVersion: string): Promise<void> {
+    await this.identity?.logout().catch(() => undefined);
+    this.clearCookies();
+    this.clearClientStorage(targetVersion);
+    try {
       if ('serviceWorker' in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
         await Promise.all(regs.map((r) => r.unregister().catch(() => false)));
@@ -72,27 +90,24 @@ export class VersionStore {
         await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)));
       }
       if ('indexedDB' in window && typeof indexedDB.deleteDatabase === 'function') {
-        try {
-          indexedDB.deleteDatabase('firebaseLocalStorageDb');
-        } catch {}
+        indexedDB.deleteDatabase('firebaseLocalStorageDb');
       }
-    } finally {
-      this.navigateToLogin();
-    }
+    } catch {}
   }
 
-  private verifyStoredVersionOnBoot(): void {
+  private async verifyStoredVersionOnBoot(): Promise<void> {
+    let storedVersion: string | null = null;
     try {
-      const storedVersion = localStorage.getItem(APP_VERSION_KEY);
-      if (storedVersion && storedVersion !== BUILD_INFO.version) {
-        void this.identity?.logout().catch(() => undefined);
-        this.clearCookies();
-        this.clearClientStorage(BUILD_INFO.version);
-        if (!window.location.pathname.startsWith('/login')) {
-          this.navigateToLogin();
-        }
-        return;
-      }
+      storedVersion = localStorage.getItem(APP_VERSION_KEY);
+    } catch {
+      return;
+    }
+    if (storedVersion && storedVersion !== BUILD_INFO.version) {
+      await this.resetSession(BUILD_INFO.version);
+      if (!isPublicPath(window.location.pathname)) this.navigateToLogin();
+      return;
+    }
+    try {
       localStorage.setItem(APP_VERSION_KEY, BUILD_INFO.version);
     } catch {}
   }
