@@ -33,32 +33,40 @@ const NAV_KEY_MAP: Record<string, string> = {
         ></button>
       }
       <aside
-        class="fixed inset-y-0 start-0 z-40 flex w-72 flex-col border-e border-slate-200/80 bg-white/95 p-5 backdrop-blur-xl transition-transform duration-200 dark:border-slate-800/80 dark:bg-slate-900/95 lg:translate-x-0"
+        class="fixed inset-y-0 start-0 z-40 flex w-64 flex-col border-e border-slate-200/80 bg-white transition-transform duration-200 dark:border-slate-800 dark:bg-slate-900 lg:translate-x-0"
         [class.max-lg:-translate-x-full]="!mobileOpen()"
         [class.max-lg:rtl:translate-x-full]="!mobileOpen()"
+        [class.max-lg:shadow-2xl]="mobileOpen()"
       >
-        <!-- Brand Header -->
-        <div class="mb-6 flex items-center justify-between">
-          <a routerLink="/overview" class="flex items-center gap-3 text-inherit no-underline">
-            <div
-              class="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-700 text-white shadow-lg shadow-indigo-500/25"
+        <!-- Brand: same height as the top bar so both borders line up -->
+        <div
+          class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 px-4 dark:border-slate-800"
+        >
+          <a
+            routerLink="/overview"
+            class="flex min-w-0 items-center gap-2.5 rounded-lg text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+          >
+            <span
+              class="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm shadow-indigo-500/30"
             >
-              <span class="material-symbols-rounded">precision_manufacturing</span>
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <strong class="text-base font-black tracking-tight text-slate-900 dark:text-white"
+              <span class="material-symbols-rounded !text-[19px]">precision_manufacturing</span>
+            </span>
+            <span class="min-w-0 leading-tight">
+              <span class="flex items-center gap-1.5">
+                <strong
+                  class="text-[15px] font-extrabold tracking-tight text-slate-900 dark:text-white"
                   >Odivon</strong
                 >
                 <span
-                  class="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 dark:bg-indigo-950/80 dark:text-indigo-300"
+                  class="rounded bg-indigo-600 px-1 py-px text-[9px] font-extrabold uppercase tracking-wider text-white"
                   >CE</span
                 >
-              </div>
-              <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">{{
-                product.name
-              }}</span>
-            </div>
+              </span>
+              <span
+                class="block truncate text-[11px] font-medium text-slate-500 dark:text-slate-400"
+                >{{ product.name }}</span
+              >
+            </span>
           </a>
           <button
             type="button"
@@ -70,108 +78,97 @@ const NAV_KEY_MAP: Record<string, string> = {
           </button>
         </div>
 
-        <!-- Active Tenant & User Profile Card -->
-        <div
-          class="mb-5 rounded-2xl border border-slate-200/70 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/60"
-        >
-          <div class="flex items-center gap-3">
-            <span
-              class="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-xs font-black text-white shadow-xs"
-              >{{ initials() }}</span
-            >
-            <div class="min-w-0 flex-1">
-              <strong
-                class="block truncate text-xs font-extrabold text-slate-900 dark:text-white"
-                >{{ auth.session()?.name || 'Yetkili Kullanıcı' }}</strong
-              >
-              <span class="block truncate text-[11px] text-slate-500 dark:text-slate-400">{{
-                auth.session()?.tenantName || auth.session()?.email
-              }}</span>
-            </div>
-            <span class="odv-badge-success !px-2 !py-0.5 !text-[10px]">{{ roleLabel() }}</span>
-          </div>
-        </div>
-
         <!-- Navigation -->
-        <nav aria-label="Ana menü" class="custom-scroll flex-1 space-y-5 overflow-y-auto pe-1">
-          <div>
-            <span
-              class="mb-2 block px-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500"
-              >{{ 'shell.operations' | t }}</span
-            >
-            <div class="space-y-1">
-              @for (item of primaryMenu; track item.path) {
-                <a
-                  [routerLink]="item.path"
-                  routerLinkActive="bg-indigo-50/90 text-indigo-700 shadow-2xs dark:bg-indigo-500/15 dark:text-indigo-300"
-                  class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-600 transition-all hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white"
-                  (click)="mobileOpen.set(false)"
-                >
-                  <span
-                    class="material-symbols-rounded text-slate-400 transition-colors group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
-                    >{{ item.icon }}</span
-                  >
-                  <span class="truncate">{{ item.labelKey | t }}</span>
-                </a>
-              }
+        <nav aria-label="Ana menü" class="custom-scroll flex-1 overflow-y-auto px-3 py-4">
+          @for (group of menuGroups; track group.labelKey; let firstGroup = $first) {
+            <div [class.mt-6]="!firstGroup">
+              <span
+                class="mb-1.5 block px-3 text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500"
+                >{{ group.labelKey | t }}</span
+              >
+              <ul class="m-0 list-none space-y-0.5 p-0">
+                @for (item of group.items; track item.path) {
+                  <li>
+                    <a
+                      [routerLink]="item.path"
+                      routerLinkActive="is-active"
+                      ariaCurrentWhenActive="page"
+                      class="group relative flex h-10 items-center gap-3 rounded-lg px-3 text-[13.5px] font-semibold text-slate-600 no-underline transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-indigo-500 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white [&.is-active]:bg-indigo-50 [&.is-active]:text-indigo-700 dark:[&.is-active]:bg-indigo-500/15 dark:[&.is-active]:text-indigo-200"
+                      (click)="mobileOpen.set(false)"
+                    >
+                      <span
+                        class="absolute inset-y-2 -start-3 w-1 rounded-e-full bg-indigo-600 opacity-0 transition-opacity group-[.is-active]:opacity-100 dark:bg-indigo-400"
+                        aria-hidden="true"
+                      ></span>
+                      <span
+                        class="material-symbols-rounded shrink-0 !text-[20px] text-slate-400 transition-colors group-hover:text-slate-600 group-[.is-active]:text-indigo-600 dark:text-slate-500 dark:group-hover:text-slate-300 dark:group-[.is-active]:text-indigo-300"
+                        aria-hidden="true"
+                        >{{ item.icon }}</span
+                      >
+                      <span class="truncate">{{ item.labelKey | t }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
             </div>
-          </div>
-
-          <div>
-            <span
-              class="mb-2 block px-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500"
-              >{{ 'shell.governance' | t }}</span
-            >
-            <div class="space-y-1">
-              @for (item of governanceMenu; track item.path) {
-                <a
-                  [routerLink]="item.path"
-                  routerLinkActive="bg-indigo-50/90 text-indigo-700 shadow-2xs dark:bg-indigo-500/15 dark:text-indigo-300"
-                  class="group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-600 transition-all hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white"
-                  (click)="mobileOpen.set(false)"
-                >
-                  <span
-                    class="material-symbols-rounded text-slate-400 transition-colors group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
-                    >{{ item.icon }}</span
-                  >
-                  <span class="truncate">{{ item.labelKey | t }}</span>
-                </a>
-              }
-            </div>
-          </div>
+          }
         </nav>
 
-        <!-- Sidebar Footer -->
-        <div class="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800">
+        <!-- Footer: compliance strip + account -->
+        <div class="shrink-0 space-y-2 border-t border-slate-200/80 p-3 dark:border-slate-800">
           <div
-            class="mb-3 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 p-4 text-white shadow-md border border-indigo-500/20"
+            class="flex items-center gap-2.5 rounded-lg bg-emerald-50/70 px-3 py-2 text-[11px] dark:bg-emerald-500/10"
+            [title]="'shell.auditReady' | t"
           >
-            <div class="flex items-center justify-between">
-              <span class="material-symbols-rounded text-indigo-400">verified_user</span>
-              <span
-                class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300 border border-emerald-500/30"
-                >2006/42/EC & 2023/1230</span
+            <span
+              class="material-symbols-rounded !text-[18px] text-emerald-600 dark:text-emerald-400"
+              >verified_user</span
+            >
+            <span class="min-w-0 flex-1 leading-tight">
+              <strong class="block truncate font-bold text-emerald-800 dark:text-emerald-300">{{
+                'shell.auditReady' | t
+              }}</strong>
+              <span class="block truncate text-emerald-700/70 dark:text-emerald-400/70"
+                >2006/42/EC · 2023/1230</span
               >
-            </div>
-            <strong class="mt-2 block text-xs font-extrabold">{{ 'shell.auditReady' | t }}</strong>
-            <span class="mt-0.5 block text-[11px] text-slate-300"
-              >Sürüm v{{ version.current.version }} · MainAPI Korumalı</span
+            </span>
+            <span
+              class="text-[10px] font-semibold tabular-nums text-emerald-700/60 dark:text-emerald-400/60"
+              >v{{ version.current.version }}</span
             >
           </div>
-          <button
-            type="button"
-            class="odv-btn-ghost w-full justify-start !border-transparent hover:!border-rose-200 hover:!bg-rose-50 hover:!text-rose-600 dark:hover:!border-rose-900/50 dark:hover:!bg-rose-950/40 dark:hover:!text-rose-400"
-            (click)="logout()"
-          >
-            <span class="material-symbols-rounded">logout</span>{{ 'shell.logout' | t }}
-          </button>
+
+          <div class="flex items-center gap-2.5 rounded-lg px-2 py-1.5">
+            <span
+              class="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white"
+              aria-hidden="true"
+              >{{ initials() }}</span
+            >
+            <div class="min-w-0 flex-1 leading-tight">
+              <strong class="block truncate text-[13px] font-bold text-slate-900 dark:text-white">{{
+                auth.session()?.name || 'Yetkili Kullanıcı'
+              }}</strong>
+              <span class="block truncate text-[11px] text-slate-500 dark:text-slate-400"
+                >{{ roleLabel() }} · {{ auth.session()?.tenantName || auth.session()?.email }}</span
+              >
+            </div>
+            <button
+              type="button"
+              class="odv-icon-btn odv-icon-btn-danger shrink-0"
+              [attr.aria-label]="'shell.logout' | t"
+              [title]="'shell.logout' | t"
+              (click)="logout()"
+            >
+              <span class="material-symbols-rounded directional-icon !text-[20px]">logout</span>
+            </button>
+          </div>
         </div>
       </aside>
 
       <!-- Main Viewport -->
-      <div class="flex min-h-screen min-w-0 flex-col lg:ms-72">
+      <div class="flex min-h-screen min-w-0 flex-col lg:ms-64">
         <header
-          class="sticky top-0 z-20 flex min-h-16 items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/85 sm:px-6 lg:px-8"
+          class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/85 sm:px-6 lg:px-8"
         >
           <div class="flex min-w-0 items-center gap-3">
             <button
@@ -257,19 +254,26 @@ export class AppShell {
     return role === 'owner' ? 'Kurucu' : role === 'admin' ? 'Yönetici' : 'Uzman';
   });
 
-  readonly primaryMenu = [
-    { path: '/overview', icon: 'space_dashboard', labelKey: 'nav.overview' },
-    ...PRODUCT_NAVIGATION.map((item) => ({
-      path: `/${item.path}`,
-      icon: item.icon,
-      labelKey: NAV_KEY_MAP[item.key] ?? item.label,
-    })),
-  ];
-
-  readonly governanceMenu = [
-    { path: '/activity', icon: 'history', labelKey: 'nav.activity' },
-    { path: '/billing', icon: 'credit_card', labelKey: 'nav.billing' },
-    { path: '/settings', icon: 'tune', labelKey: 'nav.settings' },
+  readonly menuGroups = [
+    {
+      labelKey: 'shell.operations',
+      items: [
+        { path: '/overview', icon: 'space_dashboard', labelKey: 'nav.overview' },
+        ...PRODUCT_NAVIGATION.map((item) => ({
+          path: `/${item.path}`,
+          icon: item.icon,
+          labelKey: NAV_KEY_MAP[item.key] ?? item.label,
+        })),
+      ],
+    },
+    {
+      labelKey: 'shell.governance',
+      items: [
+        { path: '/activity', icon: 'history', labelKey: 'nav.activity' },
+        { path: '/billing', icon: 'credit_card', labelKey: 'nav.billing' },
+        { path: '/settings', icon: 'tune', labelKey: 'nav.settings' },
+      ],
+    },
   ];
 
   private readonly router = inject(Router);
