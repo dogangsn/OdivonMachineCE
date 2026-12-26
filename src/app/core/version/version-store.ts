@@ -13,7 +13,14 @@ export interface RemoteVersion {
 
 const PRESERVED_KEYS = ['odivon:theme', 'odivon:preferred_lang'] as const;
 const APP_VERSION_KEY = 'odivon:app_version';
-const PUBLIC_PATHS = ['/login', '/register', '/forgot-password', '/verify-email', '/legal/'];
+const PUBLIC_PATHS = [
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/sifre-belirle',
+  '/verify-email',
+  '/legal/',
+];
 
 /** Oturum gerektirmeyen sayfalar: sürüm değişse bile ziyaretçi login'e zorlanmaz. */
 export function isPublicPath(pathname: string): boolean {

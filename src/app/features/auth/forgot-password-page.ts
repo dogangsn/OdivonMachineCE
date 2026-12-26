@@ -28,7 +28,7 @@ import { AuthStore } from '../../core/auth/auth-store';
           role="status"
           class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs sm:text-sm font-semibold text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/60 dark:text-emerald-300"
         >
-          Bağlantı gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.
+          Bu adrese ait bir hesap varsa bağlantıyı gönderdik. Gelen kutunuzu ve spam klasörünü kontrol edin.
         </div>
       } @else {
         <form class="space-y-4" (submit)="send($event)">
@@ -72,7 +72,7 @@ export class ForgotPasswordPage {
         await this.auth.resetPassword(this.model().email);
         this.sent.set(true);
       } catch {
-        this.error.set('Bağlantı gönderilemedi. Adresi kontrol edip tekrar deneyin.');
+        this.error.set('Bağlantı istenemedi. Biraz sonra tekrar deneyin.');
       } finally {
         this.busy.set(false);
       }

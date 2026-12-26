@@ -5,5 +5,7 @@ function gtag() {
   window.dataLayer.push(arguments);
 }
 window.gtag = gtag;
+// The password page's address carries a one-time code: nothing is measured there.
+if (window.location.pathname.startsWith('/sifre-belirle')) window['ga-disable-G-Z68HVJGM94'] = true;
 gtag('js', new Date());
 gtag('config', 'G-Z68HVJGM94', { anonymize_ip: true });
